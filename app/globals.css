@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background-color: #EAF1F5;
+  color: #0F2A3D;
+  font-family: 'Inter', sans-serif;
+  background-image:
+    linear-gradient(rgba(15,42,61,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15,42,61,0.035) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+::selection {
+  background-color: #F0A83C;
+  color: #0F2A3D;
+}
+
+.entry-card {
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.entry-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 0 rgba(15,42,61,0.08);
+}
