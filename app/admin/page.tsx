@@ -81,6 +81,7 @@ export default function AdminPage() {
   const [confirmDeleteEntryId, setConfirmDeleteEntryId] = useState<string | null>(
     null
   );
+  const [confirmDeleteAllEntries, setConfirmDeleteAllEntries] = useState(false);
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -257,6 +258,18 @@ export default function AdminPage() {
     }
   }
 
+  async function deleteAllFilteredEntries() {
+    setConfirmDeleteAllEntries(false);
+    try {
+      const qs = new URLSearchParams({ from, to });
+      if (coachFilter) qs.set("coach_id", coachFilter);
+      await apiFetch(`/api/admin/entries?${qs.toString()}`, { method: "DELETE" });
+      fetchEntries();
+    } catch (err: any) {
+      setEntriesError(err.message);
+    }
+  }
+
   function copyLink(urlKey: string, id: string) {
     const url = `${window.location.origin}/c/${urlKey}`;
     navigator.clipboard.writeText(url).then(() => {
@@ -276,7 +289,7 @@ export default function AdminPage() {
   if (!authed) {
     return (
       <main className="min-h-screen flex items-center justify-center px-5">
-        <div className="max-w-sm w-full bg-white border border-steel-100 rounded-card p-6">
+        <div className="max-w-sm w-full bg-white border border-steel-100 rounded-card p-6 animate-pop-in">
           <div className="flex items-center gap-2 text-steel-700 mb-4">
             <ShieldCheck size={20} />
             <h1 className="font-display text-2xl font-semibold">Admin-Login</h1>
@@ -305,25 +318,25 @@ export default function AdminPage() {
   }
 
   return (
-    <main className="min-h-screen max-w-5xl mx-auto px-5 py-10 md:py-14">
-      <header className="mb-8 flex items-start justify-between gap-4">
+    <main className="min-h-screen max-w-5xl mx-auto px-4 sm:px-5 py-8 md:py-14 animate-fade-in">
+      <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="font-mono text-xs tracking-widest uppercase text-steel-500 mb-1">
             Hockey Coach Tracker
           </p>
-          <h1 className="font-display text-4xl font-semibold leading-tight">
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold leading-tight">
             Admin
           </h1>
         </div>
         <button
           onClick={logout}
-          className="flex items-center gap-1.5 text-sm text-steel-700/70 hover:text-steel-900 border border-steel-300 rounded-card px-3 py-1.5"
+          className="flex items-center gap-1.5 text-sm text-steel-700/70 hover:text-steel-900 hover:bg-steel-100 border border-steel-300 rounded-card px-3 py-1.5"
         >
           <LogOut size={15} /> Logout
         </button>
       </header>
 
-      <div className="flex gap-1 mb-6 font-mono text-xs uppercase tracking-wide">
+      <div className="flex flex-wrap gap-1 mb-6 font-mono text-xs uppercase tracking-wide">
         <button
           onClick={() => setTab("coaches")}
           className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border ${
@@ -386,7 +399,7 @@ export default function AdminPage() {
               <p className="text-sm text-steel-500">Noch keine Coaches angelegt.</p>
             ) : (
               <ul className="space-y-2">
-                {coaches.map((c) =>
+                {coaches.map((c, idx) =>
                   editingCoachId === c.id ? (
                     <li
                       key={c.id}
@@ -424,9 +437,10 @@ export default function AdminPage() {
                   ) : (
                     <li
                       key={c.id}
-                      className="flex items-center justify-between bg-white border border-steel-100 rounded-card px-4 py-3"
+                      style={{ animationDelay: `${Math.min(idx, 12) * 40}ms` }}
+                      className="entry-card animate-fade-in-up flex flex-wrap items-center justify-between gap-2 bg-white border border-steel-100 rounded-card px-4 py-3"
                     >
-                      <div>
+                      <div className="min-w-0">
                         <p className="font-medium">{c.name}</p>
                         <button
                           onClick={() => copyLink(c.url_key, c.id)}
@@ -435,13 +449,13 @@ export default function AdminPage() {
                         >
                           /c/{c.url_key} <Copy size={11} />
                           {copiedId === c.id && (
-                            <span className="text-steel-700">kopiert!</span>
+                            <span className="text-steel-700 animate-fade-in">kopiert!</span>
                           )}
                         </button>
                       </div>
 
                       {confirmDeleteCoachId === c.id ? (
-                        <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                           <span className="text-xs text-alert font-medium mr-1">
                             Inkl. aller Einträge löschen?
                           </span>
@@ -525,6 +539,34 @@ export default function AdminPage() {
                 ))}
               </select>
             </div>
+            <div className="flex-1" />
+            {confirmDeleteAllEntries ? (
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs text-alert font-medium">
+                  Alle {entries.length} angezeigten Einträge löschen?
+                </span>
+                <button
+                  onClick={deleteAllFilteredEntries}
+                  className="rounded-card bg-alert text-white text-xs font-medium px-2.5 py-1.5 hover:bg-alert/80"
+                >
+                  Ja, löschen
+                </button>
+                <button
+                  onClick={() => setConfirmDeleteAllEntries(false)}
+                  className="rounded-card border border-steel-300 text-xs font-medium px-2.5 py-1.5 hover:bg-steel-100"
+                >
+                  Abbrechen
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setConfirmDeleteAllEntries(true)}
+                disabled={entries.length === 0}
+                className="flex items-center gap-1.5 rounded-card border border-alert/40 text-alert text-sm font-medium px-3 py-1.5 hover:bg-alert/10 disabled:opacity-40"
+              >
+                <Trash2 size={15} /> Angezeigte Liste löschen
+              </button>
+            )}
           </div>
 
           {entriesError && (
@@ -532,14 +574,16 @@ export default function AdminPage() {
           )}
 
           {loadingEntries ? (
-            <p className="text-sm text-steel-500">Lade…</p>
+            <p className="text-sm text-steel-500 flex items-center gap-2">
+              <span className="spinner" /> Lade…
+            </p>
           ) : entries.length === 0 ? (
             <p className="text-sm text-steel-500">
               Keine Einträge in diesem Zeitraum.
             </p>
           ) : (
             <ul className="space-y-2">
-              {entries.map((entry) =>
+              {entries.map((entry, idx) =>
                 editingEntryId === entry.id ? (
                   <li
                     key={entry.id}
@@ -612,9 +656,10 @@ export default function AdminPage() {
                 ) : (
                   <li
                     key={entry.id}
-                    className="entry-card flex items-center justify-between bg-white border border-steel-100 rounded-card px-4 py-3"
+                    style={{ animationDelay: `${Math.min(idx, 12) * 40}ms` }}
+                    className="entry-card animate-fade-in-up flex flex-wrap items-center justify-between gap-2 bg-white border border-steel-100 rounded-card px-4 py-3"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <p className="font-medium font-mono text-sm">
                         {formatDateDE(entry.entry_date.slice(0, 10))}
                         <span className="text-steel-500 font-sans font-normal ml-2">
@@ -631,12 +676,12 @@ export default function AdminPage() {
                           </span>
                         ))}
                         {entry.team && (
-                          <span className="text-xs text-steel-700/70">
+                          <span className="text-xs text-steel-700/70 break-words">
                             · {entry.team}
                           </span>
                         )}
                         {entry.note && (
-                          <span className="text-xs text-steel-700/50">
+                          <span className="text-xs text-steel-700/50 break-words">
                             · {entry.note}
                           </span>
                         )}

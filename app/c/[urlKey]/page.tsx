@@ -231,12 +231,16 @@ export default function CoachPage() {
   const totalCount = entries.length;
 
   if (loadingCoach) {
-    return <main className="min-h-screen flex items-center justify-center text-steel-500">Lade…</main>;
+    return (
+      <main className="min-h-screen flex items-center justify-center gap-2 text-steel-500">
+        <span className="spinner" /> Lade…
+      </main>
+    );
   }
   if (coachError || !coach) {
     return (
       <main className="min-h-screen flex items-center justify-center px-5">
-        <div className="max-w-sm text-center">
+        <div className="max-w-sm text-center animate-fade-in-up">
           <AlertTriangle className="mx-auto mb-3 text-alert" size={28} />
           <h1 className="font-display text-2xl font-semibold mb-2">
             Ungültiger Link
@@ -251,26 +255,26 @@ export default function CoachPage() {
   }
 
   return (
-    <main className="min-h-screen max-w-5xl mx-auto px-5 py-10 md:py-14">
+    <main className="min-h-screen max-w-5xl mx-auto px-4 sm:px-5 py-8 md:py-14 animate-fade-in">
       <header className="mb-8">
         <p className="font-mono text-xs tracking-widest uppercase text-steel-500 mb-1">
           Hockey Coach Tracker
         </p>
-        <h1 className="font-display text-4xl font-semibold leading-tight">
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold leading-tight">
           Hallo, {coach.name}
         </h1>
       </header>
 
       {error && (
-        <div className="mb-6 rounded-card border border-alert/30 bg-alert/10 px-4 py-3 text-sm text-alert">
+        <div className="mb-6 rounded-card border border-alert/30 bg-alert/10 px-4 py-3 text-sm text-alert animate-fade-in-up">
           Fehler: {error}
         </div>
       )}
 
-      <div className="grid md:grid-cols-[320px_1fr] gap-8">
+      <div className="grid md:grid-cols-[320px_1fr] gap-6 md:gap-8">
         {/* Neuer Eintrag */}
         <aside>
-          <section className="bg-steel-50 border border-steel-100 rounded-card p-4 sticky top-8">
+          <section className="bg-steel-50 border border-steel-100 rounded-card p-4 md:sticky md:top-8">
             <h2 className="font-display text-xl font-semibold mb-3 flex items-center gap-1.5">
               <Plus size={19} /> Neuer Eintrag
             </h2>
@@ -296,8 +300,8 @@ export default function CoachPage() {
                       key={t}
                       className={`flex items-center gap-1.5 text-xs font-mono px-2.5 py-1.5 rounded-full border cursor-pointer select-none ${
                         newTypes.has(t)
-                          ? "bg-steel-700 text-white border-steel-700"
-                          : "bg-white text-steel-700/70 border-steel-300"
+                          ? "bg-steel-700 text-white border-steel-700 scale-105"
+                          : "bg-white text-steel-700/70 border-steel-300 hover:border-steel-500"
                       }`}
                     >
                       <input
@@ -340,7 +344,7 @@ export default function CoachPage() {
               <button
                 type="submit"
                 disabled={adding}
-                className="w-full rounded-card bg-amber-500 text-rink text-sm font-semibold py-2 hover:bg-amber-400 transition-colors disabled:opacity-40"
+                className="w-full rounded-card bg-amber-500 text-rink text-sm font-semibold py-2 hover:bg-amber-400 hover:shadow-md transition-all disabled:opacity-40"
               >
                 {adding ? "Speichern…" : "Eintrag speichern"}
               </button>
@@ -415,14 +419,16 @@ export default function CoachPage() {
           </p>
 
           {loadingEntries ? (
-            <p className="text-steel-500 text-sm">Lade…</p>
+            <p className="text-steel-500 text-sm flex items-center gap-2">
+              <span className="spinner" /> Lade…
+            </p>
           ) : entries.length === 0 ? (
             <p className="text-steel-500 text-sm">
               Keine Einträge in diesem Zeitraum.
             </p>
           ) : (
             <ul className="space-y-2">
-              {entries.map((entry) =>
+              {entries.map((entry, idx) =>
                 editingId === entry.id ? (
                   <li
                     key={entry.id}
@@ -493,9 +499,10 @@ export default function CoachPage() {
                 ) : (
                   <li
                     key={entry.id}
-                    className="entry-card flex items-center justify-between bg-white border border-steel-100 rounded-card px-4 py-3"
+                    style={{ animationDelay: `${Math.min(idx, 12) * 40}ms` }}
+                    className="entry-card animate-fade-in-up flex flex-wrap items-center justify-between gap-2 bg-white border border-steel-100 rounded-card px-4 py-3"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <p className="font-medium font-mono text-sm">
                         {formatDateDE(entry.entry_date.slice(0, 10))}
                       </p>
@@ -509,12 +516,12 @@ export default function CoachPage() {
                           </span>
                         ))}
                         {entry.team && (
-                          <span className="text-xs text-steel-700/70">
+                          <span className="text-xs text-steel-700/70 break-words">
                             · {entry.team}
                           </span>
                         )}
                         {entry.note && (
-                          <span className="text-xs text-steel-700/50">
+                          <span className="text-xs text-steel-700/50 break-words">
                             · {entry.note}
                           </span>
                         )}

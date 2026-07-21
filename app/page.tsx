@@ -4,7 +4,7 @@ import { ShieldCheck } from "lucide-react";
 export default function Home() {
   return (
     <main className="min-h-screen flex items-center justify-center px-5">
-      <div className="max-w-md text-center">
+      <div className="max-w-md text-center animate-fade-in-up">
         <h1 className="font-display text-4xl font-semibold mb-3">
           Hockey Coach Tracker
         </h1>
